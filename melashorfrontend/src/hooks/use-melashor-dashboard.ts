@@ -39,6 +39,15 @@ export function useMelaShorDashboard(activeUserId: string) {
     function selectTimelineUser(user: UserProfile) {
         setSelectedTimelineUserId(user.userId);
     }
+
+
+    const selectedTimeLineUser =useMemo(
+        ()=>initialData.users.find((user)=>user.userId ===selectedTimelineUserId ) ?? activeUser,
+        [activeUser,initialData.users,selectedTimelineUserId]
+    )
+
+
+
     async function handleFollowToggle(
         targetUserId: string
     ): Promise<followResponse> {
