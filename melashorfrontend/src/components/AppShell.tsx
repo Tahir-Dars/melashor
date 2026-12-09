@@ -96,11 +96,22 @@ export function AppShell({ activeUserId }: AppShellProps) {
               </div>
             </div>
             <div className="user-list">
-              {/* {followedUsers.length > 0 ? (
-                renderUserCards("followed")
+              {followedUsers.length > 0 ? (
+                renderUserCards('followed')
               ) : (
                 <p className="empty-text">No Followed Users Yet</p>
-              )} */}
+              )}
+            </div>
+          </section>
+          <section className="panel roster-panel">
+            <div className="panel-header">
+              <div>
+                <p className="eyebrows">Suggested</p>
+                <h2>Discover People</h2>
+              </div>
+            </div>
+            <div className="user-list">{suggestedUsers.length>0 ? renderUserCards('suggested'):
+               <p className="empty-text">No Suggestions right no w</p>}
             </div>
           </section>
         </section>
