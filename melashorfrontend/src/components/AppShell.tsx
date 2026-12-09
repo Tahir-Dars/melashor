@@ -2,6 +2,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMelaShorDashboard } from "../hooks/use-melashor-dashboard";
 import { useState } from "react";
 import { FiSearch } from "react-icons/fi";
+import { UserCard } from "./UserCard";
 
 type AppShellProps = {
   activeUserId: string;
@@ -18,7 +19,7 @@ export function AppShell({ activeUserId }: AppShellProps) {
     setSearchQuery,
     filteredUser,
     followingIds,
-    selectedTimelineUserId,
+    selectedTimeLineUser,
     selectTimelineUser,
     handleFollowToggle,
   } = useMelaShorDashboard(activeUserId);
@@ -36,6 +37,28 @@ export function AppShell({ activeUserId }: AppShellProps) {
     (user) =>
       user.userId !== activeUserId && !followingIds.includes(user.userId),
   );
+
+  function renderUserCards(userIdGroup: "followed" | "suggested") {
+    const source = userIdGroup === "followed" ? followedUsers : suggestedUsers;
+    return source.map(
+      (user)=>(
+       <UserCard 
+       key={user.userId}
+        user={user}
+         isSelectedTimeLineUser={user.userId===selectedTimeLineUser.userId}
+          isFollowing={followingIds.includes(user.userId)}
+           isBusy={followBusyId===user.userId}
+            onSelectedTimelineUser={selectTimelineUser}
+             onToggleFollow={async (userId)=>
+              {try{
+                setFollowBusyId(userId);
+                 await handleFollowToggle(userId);}
+                finally{
+                  setFollowBusyId(null);
+                }}}/>
+      )
+    )
+  }
 
   return (
     <div className="page-shell">
@@ -97,7 +120,7 @@ export function AppShell({ activeUserId }: AppShellProps) {
             </div>
             <div className="user-list">
               {followedUsers.length > 0 ? (
-                renderUserCards('followed')
+                renderUserCards("followed")
               ) : (
                 <p className="empty-text">No Followed Users Yet</p>
               )}
@@ -110,8 +133,12 @@ export function AppShell({ activeUserId }: AppShellProps) {
                 <h2>Discover People</h2>
               </div>
             </div>
-            <div className="user-list">{suggestedUsers.length>0 ? renderUserCards('suggested'):
-               <p className="empty-text">No Suggestions right no w</p>}
+            <div className="user-list">
+              {suggestedUsers.length > 0 ? (
+                renderUserCards("suggested")
+              ) : (
+                <p className="empty-text">No Suggestions right no w</p>
+              )}
             </div>
           </section>
         </section>

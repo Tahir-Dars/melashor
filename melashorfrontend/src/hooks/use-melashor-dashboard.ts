@@ -70,7 +70,7 @@ export function useMelaShorDashboard(activeUserId: string) {
         setSearchQuery,
         filteredUser,
         followingIds,
-        selectedTimelineUserId,
+        selectedTimeLineUser,
         selectTimelineUser,
         handleFollowToggle
     }
