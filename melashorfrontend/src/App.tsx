@@ -12,7 +12,7 @@ class AppErrorBoundary extends Component<
   override state = { error: null as unknown };
 
   static getDerivativeStateFromError(error: unknown) {
-    return error;
+    return { error };
   }
 
   override render() {
@@ -39,7 +39,7 @@ function App() {
     <AppErrorBoundary>
       <Routes>
         <Route path="/" element={<DashboardRoute />} />
-        <Route path="*" element={<Navigate to="/" replace/>}/>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppErrorBoundary>
   );

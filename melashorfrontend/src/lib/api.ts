@@ -38,7 +38,7 @@ export const feedApi = {
         if (cursor) {
             param.set('cursor', cursor);
         }
-        return request<TimeLinePageResponse>(`/feed/home?${param.toString}`);
+        return request<TimeLinePageResponse>(`/feed/home?${param.toString()}`);
     },
 
     getUserFeed: (userId: string, cursor?: string | null) => {
@@ -48,7 +48,7 @@ export const feedApi = {
             param.set('cursor', cursor);
         }
         return request<TimeLinePageResponse>
-            (`/feed/user${encodeURIComponent(userId)}?${param.toString}`);
+            (`/feed/user/${encodeURIComponent(userId)}?${param.toString()}`);
 
 
     },
