@@ -101,6 +101,7 @@ public class FeedServiceMgr implements FeedService {
             );
 
             metricsService.recordUserFeedRequest(startedAtNanos, response.nextCursor() != null, response.feedItems().size());
+            return response;
         } catch (ResponseStatusException exception) {
             metricsService.recordServiceError(
                     "get_user_feed",
@@ -108,7 +109,6 @@ public class FeedServiceMgr implements FeedService {
             );
             throw exception;
         }
-        return null;
     }
 
     @Override

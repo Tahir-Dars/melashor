@@ -20,7 +20,7 @@ public class FeedController {
         return feedService.getHomeFeed(userId, cursor, limit);
     }
 
-    @GetMapping("/userfeed")
+    @GetMapping({"/{userId}", "/user/{userId}"})
     public TimeLinePageResponse getUserFeed(
             @PathVariable String userId,
             @RequestParam(required = false) String cursor,

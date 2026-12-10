@@ -4,14 +4,14 @@ import { LoadingScreen } from "./components/loadingScreen";
 import { Route, Routes, useSearchParams } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { Navigate } from "react-router-dom";
-
+ 
 class AppErrorBoundary extends Component<
   { children: ReactNode },
   { error: unknown }
 > {
   override state = { error: null as unknown };
 
-  static getDerivativeStateFromError(error: unknown) {
+  static getDerivedStateFromError(error: unknown) {
     return { error };
   }
 

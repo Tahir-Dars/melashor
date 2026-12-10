@@ -6,23 +6,29 @@ import {
 const API_ROOT = '/api';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-    const response = await fetch(`${API_ROOT}${path}`,
-        {
+    console.log("API REQUEST STARTED:", path);
+
+    try {
+        const response = await fetch(`${API_ROOT}${path}`, {
             ...init,
             headers: {
-                'Content-Type': 'application/json',
-                ... (init?.headers ?? {})
+                "Content-Type": "application/json",
+                ...(init?.headers ?? {})
             }
+        });
+
+        console.log("API RESPONSE:", path, response.status);
+
+        if (!response.ok) {
+            throw new Error(await response.text());
         }
-    );
 
-    if (!response.ok) {
-        const message = await response.text();
-        throw new Error(message || `Request failed with status ${response.status}`);
+        return await response.json() as T;
+
+    } catch (error) {
+        console.error("API REQUEST FAILED:", path, error);
+        throw error;
     }
-
-    return response.json() as Promise<T>;
-
 }
 
 
@@ -32,7 +38,7 @@ export const feedApi = {
     getFollowing: (followerId: string) => request<followingResponse>
         (`/follows?followerId=${encodeURIComponent(followerId)}`),
 
-    getHomeFeed: (userId: string, cursor?: null) => {
+    getHomeFeed: (userId: string, cursor?: string | null) => {
         const param = new URLSearchParams({ userId, limit: '5' });
 
         if (cursor) {
@@ -92,6 +98,6 @@ function createIdempotencyKey() {
         return globalThis.crypto.randomUUID();
     }
 
-    return `melashor-${Date.now}-${Math.random().toString(36).slice(2, 12)}`;
+    return `melashor-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 

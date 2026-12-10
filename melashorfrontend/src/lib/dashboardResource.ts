@@ -1,7 +1,7 @@
 import type { DashboardData } from "../types"
 import { feedApi } from "./api";
 
-const cache = new Map<String, Promise<DashboardData>>();
+const cache = new Map<string, Promise<DashboardData>>();
 
 
 export function getResourceOfDashboard(activeUserId: string): Promise<DashboardData> {
