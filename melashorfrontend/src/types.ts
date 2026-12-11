@@ -13,7 +13,7 @@ export type FeedItem = {
     authorHandle: string;
     content: string;
     createdAt: string;
-    rankingScore: string;
+    rankingScore: number;
     deliveryStrategy: string;
     rankingReason: string;
 }

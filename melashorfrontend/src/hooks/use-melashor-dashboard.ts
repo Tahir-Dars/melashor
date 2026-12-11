@@ -1,6 +1,6 @@
-import { useMemo, useDeferredValue, use, useState } from "react";
+import { useMemo, useDeferredValue, use, useState, useActionState, startTransition } from "react";
 import { getResourceOfDashboard } from "../lib/dashboardResource";
-import type { DashboardData, followResponse, UserProfile } from "../types";
+import { type TimeLinePageResponse, type DashboardData, type followResponse, type UserProfile, type FeedItem } from "../types";
 import { feedApi } from "../lib/api";
 
 export function useMelaShorDashboard(activeUserId: string) {
@@ -10,10 +10,18 @@ export function useMelaShorDashboard(activeUserId: string) {
     const initialData = use<DashboardData>(dashboardPromise);
 
     const [searchQuery, setSearchQuery] = useState('');
+
     const [followingIds, setFollowingIds] =
         useState<string[]>(initialData.following.targetUserIds);
+
     const [selectedTimelineUserId, setSelectedTimelineUserId] =
         useState<string>(initialData.following.targetUserIds[0] ?? '');
+
+    const [composerUserId, setcomposerUserId] = useState(activeUserId);
+
+    const [homeFeed, setHomeFeed] = useState<TimeLinePageResponse>(initialData.homefeed);
+
+    const [selectedUserFeed, setSelectedUserFeed] = useState<TimeLinePageResponse>(initialData.profileFeed);
 
     const activeUser = useMemo(
         () => initialData.users.find((user) => user.userId === activeUserId)
@@ -39,11 +47,13 @@ export function useMelaShorDashboard(activeUserId: string) {
     function selectTimelineUser(user: UserProfile) {
         setSelectedTimelineUserId(user.userId);
     }
+    const composerUser = useMemo(() =>
+        initialData.users.find(user => user.userId === composerUserId) ?? activeUser, [activeUser, composerUserId, initialData.users]);
 
 
-    const selectedTimeLineUser =useMemo(
-        ()=>initialData.users.find((user)=>user.userId ===selectedTimelineUserId ) ?? activeUser,
-        [activeUser,initialData.users,selectedTimelineUserId]
+    const selectedTimeLineUser = useMemo(
+        () => initialData.users.find((user) => user.userId === selectedTimelineUserId) ?? activeUser,
+        [activeUser, initialData.users, selectedTimelineUserId]
     )
 
 
@@ -63,6 +73,64 @@ export function useMelaShorDashboard(activeUserId: string) {
         return response;
     }
 
+    type postActionState = {
+        error: string | null;
+        submitted: boolean;
+    }
+
+    const [postState, submitPost, isPosting] = useActionState<postActionState, FormData>(
+        async (_previousState, formData) => {
+            const content = String(formData.get('content') ?? '').trim();
+            if (!content) {
+                return {
+                    error: 'Write Something worth posting',
+                    submitted: false
+                }
+            }
+            if (content.length > 200) {
+                return {
+                    error: 'Post is capped at 200 characters',
+                    submitted: false
+                }
+            }
+
+            const authorId = String(formData.get('authorId') ?? composerUserId);
+            const created = await feedApi.createPost(authorId, content);
+
+            const optimisticItem = mapPosttoFeedItem(created);
+
+            startTransition(() =>
+                setHomeFeed((previous) => ({
+                    ...previous,
+                    totalItems: previous.totalItems + 1,
+                    feedItems: [optimisticItem, ...previous.feedItems],
+                })))
+            if (authorId === selectedTimelineUserId) {
+                setSelectedUserFeed((previous) => ({
+                    ...previous,
+                    totalItems: previous.totalItems + 1,
+                    feedItems: [optimisticItem, ...previous.feedItems],
+                }))
+            }
+            return { error: null, submitted: false }
+        },
+        { error: null, submitted: false }
+    )
+
+    function mapPosttoFeedItem(post: Awaited<ReturnType<typeof feedApi.createPost>>): FeedItem {
+        return {
+            postId: post.postId,
+            authorId: post.authorId,
+            authorHandle: post.authorHandle,
+            authorName: post.authorName,
+            content: post.content,
+            createdAt: post.createdAt,
+            rankingScore: 0.99,
+            deliveryStrategy: 'Fanout' + 'Chache refresh',
+            rankingReason: 'Fresh Post boosted for immediate Visibility'
+        }
+    }
+
     return {
         users: initialData.users,
         activeUser,
@@ -72,6 +140,11 @@ export function useMelaShorDashboard(activeUserId: string) {
         followingIds,
         selectedTimeLineUser,
         selectTimelineUser,
-        handleFollowToggle
+        handleFollowToggle,
+        composerUser,
+        postState,
+        submitPost,
+        isPosting, selectedUserFeed,
+        homeFeed
     }
 }
