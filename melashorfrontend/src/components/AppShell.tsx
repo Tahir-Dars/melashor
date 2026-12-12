@@ -40,24 +40,24 @@ export function AppShell({ activeUserId }: AppShellProps) {
 
   function renderUserCards(userIdGroup: "followed" | "suggested") {
     const source = userIdGroup === "followed" ? followedUsers : suggestedUsers;
-    return source.map(
-      (user)=>(
-       <UserCard 
-       key={user.userId}
+    return source.map((user) => (
+      <UserCard
+        key={user.userId}
         user={user}
-         isSelectedTimeLineUser={user.userId===selectedTimeLineUser.userId}
-          isFollowing={followingIds.includes(user.userId)}
-           isBusy={followBusyId===user.userId}
-            onSelectedTimelineUser={selectTimelineUser}
-             onToggleFollow={async (userId)=>
-              {try{
-                setFollowBusyId(userId);
-                 await handleFollowToggle(userId);}
-                finally{
-                  setFollowBusyId(null);
-                }}}/>
-      )
-    )
+        isSelectedTimeLineUser={user.userId === selectedTimeLineUser.userId}
+        isFollowing={followingIds.includes(user.userId)}
+        isBusy={followBusyId === user.userId}
+        onSelectedTimelineUser={selectTimelineUser}
+        onToggleFollow={async (userId) => {
+          try {
+            setFollowBusyId(userId);
+            await handleFollowToggle(userId);
+          } finally {
+            setFollowBusyId(null);
+          }
+        }}
+      />
+    ));
   }
 
   return (

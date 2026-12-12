@@ -42,7 +42,7 @@ export function UserCard({
           disabled={isBusy}
           onClick={() => void onToggleFollow(user.userId)}
         >
-            {isBusy ? 'Updating ...' : isFollowing? 'Unfollow':'follow'}
+          {isBusy ? "Updating ..." : isFollowing ? "Unfollow" : "follow"}
         </button>
       </div>
     </article>

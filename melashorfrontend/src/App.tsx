@@ -4,7 +4,7 @@ import { LoadingScreen } from "./components/loadingScreen";
 import { Route, Routes, useSearchParams } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { Navigate } from "react-router-dom";
- 
+
 class AppErrorBoundary extends Component<
   { children: ReactNode },
   { error: unknown }

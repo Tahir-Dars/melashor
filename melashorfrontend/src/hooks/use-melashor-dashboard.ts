@@ -144,7 +144,8 @@ export function useMelaShorDashboard(activeUserId: string) {
         composerUser,
         postState,
         submitPost,
-        isPosting, selectedUserFeed,
+        isPosting,
+        selectedUserFeed,
         homeFeed
     }
 }
