@@ -22,6 +22,12 @@ export function AppShell({ activeUserId }: AppShellProps) {
     selectedTimeLineUser,
     selectTimelineUser,
     handleFollowToggle,
+    setcomposerUserId,
+    postState,
+    isPosting,
+    composerUserId,
+    submitPost,
+    composerUser,
   } = useMelaShorDashboard(activeUserId);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -141,6 +147,38 @@ export function AppShell({ activeUserId }: AppShellProps) {
               )}
             </div>
           </section>
+        </section>
+        <section className="panel composer-panel">
+          <div className="panel-header">
+            <p className="eyebrow">Create post</p>
+            <h2>whats happening</h2>
+          </div>
+
+          <form action={submitPost} className="composer-form">
+            <label className="composer-select-label">
+              Post as
+              <select
+                className="composer-select"
+                name="authorId"
+                value={composerUser.userId}
+                onChange={(event) => setcomposerUserId(event.target.value)}
+              >
+                {users.map((user) => {
+                  return (
+                    <option key={user.userId} value={user.userId}>
+                      {user.name} (@{user.handle}
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+            <textarea
+              name="content"
+              maxLength={200}
+              placeholder={`whats on your mind, ${composerUser.name.split(" ")[0]}?`}
+              rows={4}
+            ></textarea>
+          </form>
         </section>
       </main>
     </div>
