@@ -3,6 +3,7 @@ import { useMelaShorDashboard } from "../hooks/use-melashor-dashboard";
 import { useState } from "react";
 import { FiSearch } from "react-icons/fi";
 import { UserCard } from "./UserCard";
+import { FeedCard } from "./FeedCard";
 
 type AppShellProps = {
   activeUserId: string;
@@ -25,9 +26,11 @@ export function AppShell({ activeUserId }: AppShellProps) {
     setcomposerUserId,
     postState,
     isPosting,
-    composerUserId,
+    selectedUserFeed,
+    homeFeed,
     submitPost,
     composerUser,
+    loadMoreHome
   } = useMelaShorDashboard(activeUserId);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -195,6 +198,22 @@ export function AppShell({ activeUserId }: AppShellProps) {
                 <p className="eyebrows">Home timeline</p>
                 <h2>{activeUser.name} 's feed'</h2>
               </div>
+            </div>
+            <div className="feed-list">
+              {homeFeed.feedItems.map((item) => (
+                <FeedCard item={item} key={item.postId}></FeedCard>
+              ))}
+            </div>
+            <div className="feed-footer">
+              <p>{homeFeed.totalItems} posts</p>
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => null}
+                disabled={!homeFeed.nextCursor}
+              >
+                {homeFeed.nextCursor ? "Load more posts" : "No More posts"}
+              </button>
             </div>
           </section>
         </section>
