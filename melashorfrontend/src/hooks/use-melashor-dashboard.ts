@@ -87,6 +87,20 @@ export function useMelaShorDashboard(activeUserId: string) {
         })
     }
 
+    async function loadMoreSelectedUser() {
+        if (!selectedUserFeed.nextCursor) {
+            return;
+        }
+        const nextPage = await feedApi.getUserFeed(selectedTimelineUserId, selectedUserFeed.nextCursor);
+
+        startTransition(() => {
+            setSelectedUserFeed({
+                ...nextPage,
+                feedItems: [...selectedUserFeed.feedItems, ...nextPage.feedItems]
+            })
+        })
+    }
+
     type postActionState = {
         error: string | null;
         submitted: boolean;
@@ -163,6 +177,7 @@ export function useMelaShorDashboard(activeUserId: string) {
         selectedUserFeed,
         composerUserId,
         homeFeed,
-        loadHomeMore
+        loadHomeMore,
+        loadMoreSelectedUser
     }
 }
