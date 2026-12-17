@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FiSearch } from "react-icons/fi";
 import { UserCard } from "./UserCard";
 import { FeedCard } from "./FeedCard";
+import { getDeliverySourceLabel } from "../lib/displayof-feed";
 
 type AppShellProps = {
   activeUserId: string;
@@ -46,6 +47,11 @@ export function AppShell({ activeUserId }: AppShellProps) {
     (user) =>
       user.userId !== activeUserId && !followingIds.includes(user.userId),
   );
+
+  const selectedTimeLineSourceLabel =
+    selectedUserFeed.feedItems.length > 0
+      ? getDeliverySourceLabel(selectedUserFeed.feedItems[0])
+      : null;
 
   function renderUserCards(userIdGroup: "followed" | "suggested") {
     const source = userIdGroup === "followed" ? followedUsers : suggestedUsers;
@@ -214,6 +220,43 @@ export function AppShell({ activeUserId }: AppShellProps) {
               >
                 {homeFeed.nextCursor ? "Load more posts" : "No More posts"}
               </button>
+            </div>
+          </section>
+        </section>
+        <section className="column-stack">
+          <section className="panel feed-panel">
+            <div className="panel-header stacked">
+              <div className="panel-title-with-meta">
+                <div className="panel-meta-row">
+                  <p className="eyebrows">User timeline</p>
+                  {selectedTimeLineSourceLabel ? (
+                    <span className="source-pill">
+                      {selectedTimeLineSourceLabel}
+                    </span>
+                  ) : null}
+                </div>
+                <h2>{selectedTimeLineUser.name}'s Posts</h2>
+              </div>
+              <label className="toolbar-select-label full-width">
+                <select
+                  className="toolbar-select"
+                  value={selectedTimeLineUser.userId}
+                  onChange={(event) => {
+                    const nextUser = users.find(
+                      (user) => user.userId === event.target.value,
+                    );
+                    if (nextUser) {
+                      selectTimelineUser(nextUser);
+                    }
+                  }}
+                >
+                  {users.map((user) => (
+                    <option key={user.userId} value={user.userId}>
+                      {user.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </section>
         </section>
