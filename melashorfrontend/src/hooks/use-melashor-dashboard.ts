@@ -1,5 +1,5 @@
-import { useMemo, useDeferredValue, use, useState, useActionState, startTransition, useEffect } from "react";
-import { getResourceOfDashboard } from "../lib/dashboardResource";
+import { useMemo, useDeferredValue, use, useState, useActionState, startTransition, useEffect, useEffectEvent } from "react";
+import { getResourceOfDashboard, invalidateDashboardResource } from "../lib/dashboardResource";
 import { type TimeLinePageResponse, type DashboardData, type followResponse, type UserProfile, type FeedItem } from "../types";
 import { feedApi } from "../lib/api";
 
@@ -55,7 +55,34 @@ export function useMelaShorDashboard(activeUserId: string) {
         () => initialData.users.find((user) => user.userId === selectedTimelineUserId) ?? activeUser,
         [activeUser, initialData.users, selectedTimelineUserId]
     )
+    useEffect(() => {
 
+
+        return () => {
+            setHomeFeed(initialData.homefeed);
+            setSelectedUserFeed(initialData.profileFeed);
+            setcomposerUserId(activeUserId);
+            setSearchQuery('');
+            setSelectedTimelineUserId(activeUserId);
+            setFollowingIds(initialData.following.targetUserIds);
+        }
+    }, [activeUserId, initialData]);
+
+    const refreshAll = useEffectEvent(async () => {
+        invalidateDashboardResource(activeUserId)
+
+        const nextData = await getResourceOfDashboard(activeUserId);
+
+        startTransition(() => {
+            setHomeFeed(nextData.homefeed);
+            setFollowingIds(nextData.following.targetUserIds);
+
+
+            if (selectedTimelineUserId === activeUserId) {
+                setSelectedUserFeed(nextData.profileFeed);
+            }
+        })
+    })
 
 
     async function handleFollowToggle(
@@ -68,6 +95,8 @@ export function useMelaShorDashboard(activeUserId: string) {
 
         setFollowingIds((previous) => currentlyFollowing ? previous.filter((id) =>
             id !== targetUserId) : [...previous, targetUserId]);
+
+        await refreshAll();
 
 
         return response;
