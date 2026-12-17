@@ -177,7 +177,17 @@ export function AppShell({ activeUserId }: AppShellProps) {
               maxLength={200}
               placeholder={`whats on your mind, ${composerUser.name.split(" ")[0]}?`}
               rows={4}
-            ></textarea>
+            />
+            <div className="composer-footer">
+              <p>{postState.error ?? "Share an Update"}</p>
+              <button
+                className="primary-buttoon"
+                type="submit"
+                disabled={isPosting}
+              >
+                {isPosting ? "Posting...." : "Post"}
+              </button>
+            </div>
           </form>
         </section>
       </main>
