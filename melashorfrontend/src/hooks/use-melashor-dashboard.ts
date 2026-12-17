@@ -1,4 +1,4 @@
-import { useMemo, useDeferredValue, use, useState, useActionState, startTransition } from "react";
+import { useMemo, useDeferredValue, use, useState, useActionState, startTransition, useEffect } from "react";
 import { getResourceOfDashboard } from "../lib/dashboardResource";
 import { type TimeLinePageResponse, type DashboardData, type followResponse, type UserProfile, type FeedItem } from "../types";
 import { feedApi } from "../lib/api";
@@ -100,6 +100,21 @@ export function useMelaShorDashboard(activeUserId: string) {
             })
         })
     }
+
+    useEffect(() => {
+        let cancelled = false;
+        feedApi.getUserFeed(selectedTimelineUserId).then((nextFeed) => {
+            if (cancelled) {
+                return;
+            }
+            void startTransition(() => {
+                setSelectedUserFeed(nextFeed)
+            })
+        })
+        return () => {
+            cancelled = true;
+        }
+    }, [selectedTimelineUserId])
 
     type postActionState = {
         error: string | null;
