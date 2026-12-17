@@ -73,6 +73,20 @@ export function useMelaShorDashboard(activeUserId: string) {
         return response;
     }
 
+    async function loadHomeMore() {
+        if (!homeFeed.nextCursor) {
+            return;
+        }
+        const nextPage = await feedApi.getHomeFeed(activeUserId, homeFeed.nextCursor);
+
+        startTransition(() => {
+            setHomeFeed({
+                ...nextPage,
+                feedItems: [...homeFeed.feedItems, ...nextPage.feedItems]
+            })
+        })
+    }
+
     type postActionState = {
         error: string | null;
         submitted: boolean;
@@ -148,6 +162,7 @@ export function useMelaShorDashboard(activeUserId: string) {
         isPosting,
         selectedUserFeed,
         composerUserId,
-        homeFeed
+        homeFeed,
+        loadHomeMore
     }
 }

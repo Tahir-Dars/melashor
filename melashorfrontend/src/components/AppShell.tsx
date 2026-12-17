@@ -30,7 +30,7 @@ export function AppShell({ activeUserId }: AppShellProps) {
     homeFeed,
     submitPost,
     composerUser,
-    loadMoreHome
+    loadHomeMore,
   } = useMelaShorDashboard(activeUserId);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -209,7 +209,7 @@ export function AppShell({ activeUserId }: AppShellProps) {
               <button
                 className="secondary-button"
                 type="button"
-                onClick={() => null}
+                onClick={() => void loadHomeMore()}
                 disabled={!homeFeed.nextCursor}
               >
                 {homeFeed.nextCursor ? "Load more posts" : "No More posts"}
