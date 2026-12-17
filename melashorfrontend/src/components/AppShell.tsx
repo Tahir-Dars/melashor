@@ -95,7 +95,7 @@ export function AppShell({ activeUserId }: AppShellProps) {
           </label>
         </div>
       </header>
-      <main className="melashor-workspace three-column">
+      <main className="workspace three-column">
         <section className="column-stack">
           <section className="panel roster-panel">
             <div className="panel-header panel-header-search">
@@ -147,48 +147,56 @@ export function AppShell({ activeUserId }: AppShellProps) {
               )}
             </div>
           </section>
-        </section>
-        <section className="panel composer-panel">
-          <div className="panel-header">
-            <p className="eyebrow">Create post</p>
-            <h2>whats happening</h2>
-          </div>
-
-          <form action={submitPost} className="composer-form">
-            <label className="composer-select-label">
-              Post as
-              <select
-                className="composer-select"
-                name="authorId"
-                value={composerUser.userId}
-                onChange={(event) => setcomposerUserId(event.target.value)}
-              >
-                {users.map((user) => {
-                  return (
-                    <option key={user.userId} value={user.userId}>
-                      {user.name} (@{user.handle}
-                    </option>
-                  );
-                })}
-              </select>
-            </label>
-            <textarea
-              name="content"
-              maxLength={200}
-              placeholder={`whats on your mind, ${composerUser.name.split(" ")[0]}?`}
-              rows={4}
-            />
-            <div className="composer-footer">
-              <p>{postState.error ?? "Share an Update"}</p>
-              <button
-                className="primary-buttoon"
-                type="submit"
-                disabled={isPosting}
-              >
-                {isPosting ? "Posting...." : "Post"}
-              </button>
+          <section className="panel composer-panel">
+            <div className="panel-header">
+              <p className="eyebrow">Create post</p>
+              <h2>whats happening</h2>
             </div>
-          </form>
+
+            <form action={submitPost} className="composer-form">
+              <label className="composer-select-label">
+                Post as
+                <select
+                  className="composer-select"
+                  name="authorId"
+                  value={composerUser.userId}
+                  onChange={(event) => setcomposerUserId(event.target.value)}
+                >
+                  {users.map((user) => {
+                    return (
+                      <option key={user.userId} value={user.userId}>
+                        {user.name} @{user.handle}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
+              <textarea
+                name="content"
+                maxLength={200}
+                placeholder={`whats on your mind, ${composerUser.name.split(" ")[0]}?`}
+                rows={4}
+              />
+              <div className="composer-footer">
+                <p>{postState.error ?? "Share an Update"}</p>
+                <button
+                  className="primary-buttoon"
+                  type="submit"
+                  disabled={isPosting}
+                >
+                  {isPosting ? "Posting...." : "Post"}
+                </button>
+              </div>
+            </form>
+          </section>
+          <section className="panel feed-panel">
+            <div className="panel-header">
+              <div>
+                <p className="eyebrows">Home timeline</p>
+                <h2>{activeUser.name} 's feed'</h2>
+              </div>
+            </div>
+          </section>
         </section>
       </main>
     </div>
