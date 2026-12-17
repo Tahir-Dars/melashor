@@ -1,3 +1,4 @@
+import { getDeliverySourceLabel } from "../lib/displayof-feed";
 import type { FeedItem } from "../types";
 
 type FeedCardProps = {
@@ -6,8 +7,7 @@ type FeedCardProps = {
 };
 
 export function FeedCard({ item, showSourcePill = true }: FeedCardProps) {
-  const deliverySourceLabel = null;
-  //    getDeliverySourceLabel(item)
+  const deliverySourceLabel = getDeliverySourceLabel(item);
 
   return (
     <article className="feed-card">
