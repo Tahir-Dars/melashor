@@ -1,4 +1,5 @@
 import { getDeliverySourceLabel } from "../lib/displayof-feed";
+import { formatRelativeTime } from "../lib/format";
 import type { FeedItem } from "../types";
 
 type FeedCardProps = {
@@ -16,8 +17,7 @@ export function FeedCard({ item, showSourcePill = true }: FeedCardProps) {
           <h3>{item.authorName}</h3>
 
           <p>
-            @{item.authorHandle}-{null}
-            {/* formatRelativeTime(item.createdAt) */}
+            @{item.authorHandle}-{formatRelativeTime(item.createdAt)}
           </p>
         </div>
         {showSourcePill && deliverySourceLabel ? (
