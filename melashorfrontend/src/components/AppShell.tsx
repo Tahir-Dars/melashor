@@ -32,6 +32,7 @@ export function AppShell({ activeUserId }: AppShellProps) {
     submitPost,
     composerUser,
     loadHomeMore,
+    loadMoreSelectedUser,
   } = useMelaShorDashboard(activeUserId);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -257,6 +258,28 @@ export function AppShell({ activeUserId }: AppShellProps) {
                   ))}
                 </select>
               </label>
+            </div>
+            <div className="feed-list">
+              {selectedUserFeed.feedItems.map((item) => (
+                <FeedCard
+                  item={item}
+                  key={item.postId}
+                  showSourcePill={false}
+                />
+              ))}
+            </div>
+            <div className="feed-footer">
+              <p>{selectedUserFeed.totalItems}</p>
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => void loadMoreSelectedUser()}
+                disabled={!selectedUserFeed.nextCursor}
+              >
+                {selectedUserFeed.nextCursor
+                  ? "Load more posts"
+                  : "No more posts"}
+              </button>
             </div>
           </section>
         </section>
