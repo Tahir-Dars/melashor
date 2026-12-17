@@ -142,10 +142,12 @@ export function useMelaShorDashboard(activeUserId: string) {
         selectTimelineUser,
         handleFollowToggle,
         composerUser,
+        setcomposerUserId,
         postState,
         submitPost,
         isPosting,
         selectedUserFeed,
+        composerUserId,
         homeFeed
     }
 }
